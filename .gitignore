@@ -1,0 +1,13 @@
+# Dependency directories
+node_modules/
+
+# Local environment configuration and secrets
+.env
+server/.env
+
+# Logs
+*.log
+npm-debug.log*
+
+# TypeScript build output
+server/dist/
