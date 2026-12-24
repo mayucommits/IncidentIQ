@@ -1,0 +1,20 @@
+{
+  "name": "incidentiq",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -k -n API,WEB \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "test": "npm --prefix server test",
+    "test:e2e": "playwright test",
+    "format": "prettier --write client/src server/**/*.ts e2e playwright.config.ts",
+    "start": "npm --prefix server start",
+    "demo": "concurrently -k -n API,WEB \"npm --prefix server run demo\" \"npm --prefix client run dev -- --mode demo\""
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "concurrently": "^9.2.1",
+    "prettier": "^3.10.3"
+  }
+}

@@ -7,14 +7,13 @@ router.get('/', (req: Request, res: Response): void => {
   void req;
   const databaseConnected = mongoose.connection.readyState === 1;
 
-  res.status(200).json({
-    success: true,
+  res.status(databaseConnected ? 200 : 503).json({
+    success: databaseConnected,
     data: {
       status: databaseConnected ? 'ok' : 'degraded',
       database: databaseConnected ? 'connected' : 'not connected',
       timestamp: new Date().toISOString(),
-      environment: process.env.NODE_ENV || 'development'
-    }
+    },
   });
 });
 

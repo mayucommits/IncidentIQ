@@ -1,0 +1,8 @@
+node_modules
+dist
+.test-dist
+package-lock.json
+doc/activity_*.md
+doc/phase_02_backend.md
+playwright-report
+test-results

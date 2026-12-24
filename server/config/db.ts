@@ -1,13 +1,9 @@
 import mongoose from 'mongoose';
+import os from 'node:os';
 
-export async function connectDatabase(): Promise<void> {
-  const { MONGO_URI } = process.env;
-
-  if (!MONGO_URI) {
-    console.warn('MONGO_URI is not configured. Starting without a database connection.');
-    return;
-  }
-
-  await mongoose.connect(MONGO_URI);
-  console.log(`MongoDB connected: ${mongoose.connection.host}`);
+export async function connectDatabase(mongoUri: string): Promise<void> {
+  mongoose.set('bufferCommands', false);
+  // Explicit Node adapter avoids the driver's dynamic-import failure in Jest.
+  // https://jira.mongodb.org/browse/NODE-7832
+  await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 10000, runtimeAdapters: { os } });
 }

@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/.test-dist
+**/.env
+**/.env.*
+!**/.env.example
+.git
+.aws
+.codex
+.agents
+test-results
+playwright-report
+doc
+e2e
+*.log
