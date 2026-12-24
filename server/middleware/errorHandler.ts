@@ -12,22 +12,18 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, nex
     return;
   }
   if (error instanceof AppError) {
-    res
-      .status(error.statusCode)
-      .json({
-        success: false,
-        message: error.message,
-        ...(error.details ? { errors: error.details } : {}),
-      });
+    res.status(error.statusCode).json({
+      success: false,
+      message: error.message,
+      ...(error.details ? { errors: error.details } : {}),
+    });
     return;
   }
   if (error instanceof mongoose.Error.VersionError) {
-    res
-      .status(409)
-      .json({
-        success: false,
-        message: 'This incident changed during your update. Reload and try again.',
-      });
+    res.status(409).json({
+      success: false,
+      message: 'This incident changed during your update. Reload and try again.',
+    });
     return;
   }
   if (typeof error === 'object' && error !== null) {

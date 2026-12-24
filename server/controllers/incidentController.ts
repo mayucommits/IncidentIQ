@@ -5,15 +5,13 @@ import { dashboardStats } from '../services/dashboardService';
 import { generatePostmortem } from '../services/postmortemService';
 
 export const create: RequestHandler = async (req, res) => {
-  res
-    .status(201)
-    .json({
-      success: true,
-      data: await service.createIncident(
-        matchedData(req, { locations: ['body'] }),
-        res.locals.user.id,
-      ),
-    });
+  res.status(201).json({
+    success: true,
+    data: await service.createIncident(
+      matchedData(req, { locations: ['body'] }),
+      res.locals.user.id,
+    ),
+  });
 };
 export const list: RequestHandler = async (req, res) => {
   res.json({
@@ -45,16 +43,14 @@ export const remove: RequestHandler = async (req, res) => {
   res.status(204).end();
 };
 export const timeline: RequestHandler = async (req, res) => {
-  res
-    .status(201)
-    .json({
-      success: true,
-      data: await service.addTimeline(
-        String(req.params.id),
-        matchedData(req, { locations: ['body'] }),
-        res.locals.user.id,
-      ),
-    });
+  res.status(201).json({
+    success: true,
+    data: await service.addTimeline(
+      String(req.params.id),
+      matchedData(req, { locations: ['body'] }),
+      res.locals.user.id,
+    ),
+  });
 };
 export const rootCause: RequestHandler = async (req, res) => {
   res.json({
@@ -67,16 +63,14 @@ export const rootCause: RequestHandler = async (req, res) => {
   });
 };
 export const addAction: RequestHandler = async (req, res) => {
-  res
-    .status(201)
-    .json({
-      success: true,
-      data: await service.addAction(
-        String(req.params.id),
-        matchedData(req, { locations: ['body'] }),
-        res.locals.user.id,
-      ),
-    });
+  res.status(201).json({
+    success: true,
+    data: await service.addAction(
+      String(req.params.id),
+      matchedData(req, { locations: ['body'] }),
+      res.locals.user.id,
+    ),
+  });
 };
 export const updateAction: RequestHandler = async (req, res) => {
   res.json({

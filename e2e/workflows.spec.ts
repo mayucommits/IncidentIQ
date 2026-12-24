@@ -119,7 +119,9 @@ test('register, create, investigate, edit, timeline, analysis, action, resolve, 
   await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password', { exact: true }).fill('Browser verification 123!');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Your reliability overview' })).toBeVisible();
+  // Sign-in restores the protected route from which the user signed out.
+  await expect(page).toHaveURL(/\/incidents$/);
+  await expect(page.getByRole('heading', { name: 'Incidents', exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -178,4 +180,39 @@ test('expired sessions return to sign-in', async ({ page }) => {
     .getByRole('link', { name: 'Incidents', exact: true })
     .click();
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+});
+
+test('failed action updates show an error and restore the previous checkbox state', async ({
+  page,
+}) => {
+  await demo(page);
+  await page.getByText('Elevated error rates on payment gateway', { exact: true }).click();
+  await page.getByRole('tab', { name: 'Action items' }).click();
+  const checkbox = page.getByRole('checkbox', {
+    name: 'Add capacity saturation alerts Platform engineering',
+  });
+  await expect(checkbox).not.toBeChecked();
+  await page.route('**/api/incidents/*/actions/*', (route) =>
+    route.fulfill({
+      status: 500,
+      contentType: 'application/json',
+      body: JSON.stringify({ success: false, message: 'Update could not be saved' }),
+    }),
+  );
+  await checkbox.click();
+  await expect(page.getByRole('alert')).toContainText('Update could not be saved');
+  await expect(checkbox).not.toBeChecked();
+});
+
+test('built client assets and deep links are served without masking API 404s', async ({ request }) => {
+  const response = await request.get('http://127.0.0.1:5300/incidents/example');
+  expect(response.status()).toBe(200);
+  const html = await response.text();
+  expect(html).toContain('IncidentIQ');
+  const script = html.match(/src="([^"]+\.js)"/)?.[1];
+  expect(script).toBeTruthy();
+  expect((await request.get('http://127.0.0.1:5300' + script)).status()).toBe(200);
+  const missing = await request.get('http://127.0.0.1:5300/api/missing');
+  expect(missing.status()).toBe(404);
+  expect(await missing.json()).toMatchObject({ success: false, message: 'Route not found' });
 });

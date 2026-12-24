@@ -253,8 +253,7 @@ export function Dashboard() {
           </span>
           <p className="eyebrow">CLOSE THE LOOP</p>
           <h2>
-            Resolution is just{' '}
-            <br />
+            Resolution is just <br />
             the beginning.
           </h2>
           <p>

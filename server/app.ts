@@ -10,9 +10,7 @@ import { AppError } from './utils/AppError';
 import { authenticate } from './middleware/authenticate';
 import { incidentRoutes } from './routes/incidentRoutes';
 import { dashboard } from './controllers/incidentController';
-import { query, matchedData } from 'express-validator';
-import { validate } from './middleware/validate';
-import { listActions } from './services/actionService';
+import { actionRoutes } from './routes/actionRoutes';
 
 export function createApp(config: AppConfig) {
   const app = express();
@@ -32,16 +30,7 @@ export function createApp(config: AppConfig) {
   app.use('/api/auth', authRoutes(config));
   app.use('/api/incidents', authenticate(config), incidentRoutes);
   app.get('/api/dashboard/stats', authenticate(config), dashboard);
-  app.get(
-    '/api/actions',
-    authenticate(config),
-    query('view').optional().isIn(['all', 'open', 'completed']),
-    query('page').optional().isInt({ min: 1, max: 100000 }).toInt(),
-    validate,
-    async (req, res) => {
-      res.json({ success: true, data: await listActions(res.locals.user.id, matchedData(req)) });
-    },
-  );
+  app.use('/api/actions', authenticate(config), actionRoutes);
   const clientDist = path.resolve(
     __dirname,
     path.basename(__dirname) === 'dist' ? '../../client/dist' : '../client/dist',

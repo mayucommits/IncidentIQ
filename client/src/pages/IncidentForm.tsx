@@ -105,7 +105,11 @@ function IncidentFields({
             </label>
             <label>
               Severity
-              <select name="severity" aria-label="Severity" defaultValue={incident?.severity || 'SEV2'}>
+              <select
+                name="severity"
+                aria-label="Severity"
+                defaultValue={incident?.severity || 'SEV2'}
+              >
                 <option value="SEV1">SEV1 — Critical</option>
                 <option value="SEV2">SEV2 — Major</option>
                 <option value="SEV3">SEV3 — Minor</option>

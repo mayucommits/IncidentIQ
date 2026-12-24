@@ -49,7 +49,12 @@ export function IncidentDetail() {
   async function toggleAction(actionId: string, completed: boolean) {
     if (!data) return;
     const previous = data;
-    setData({ ...data, actionItems: data.actionItems.map(action => action._id === actionId ? { ...action, completed } : action) });
+    setData({
+      ...data,
+      actionItems: data.actionItems.map((action) =>
+        action._id === actionId ? { ...action, completed } : action,
+      ),
+    });
     if (!(await save('patch', '/actions/' + actionId, { completed }))) setData(previous);
   }
   async function remove() {
@@ -269,7 +274,9 @@ export function IncidentDetail() {
                             type="checkbox"
                             checked={action.completed}
                             disabled={busy}
-                            onChange={(event) => void toggleAction(action._id, event.target.checked)}
+                            onChange={(event) =>
+                              void toggleAction(action._id, event.target.checked)
+                            }
                           />
                           <span>
                             <strong>{action.task}</strong>

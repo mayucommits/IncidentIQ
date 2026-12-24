@@ -16,7 +16,13 @@ export function Actions() {
   );
   async function toggle(incidentId: string, actionId: string, completed: boolean) {
     const previous = data;
-    if (data) setData({ ...data, items: data.items.map(item => item.action._id === actionId ? { ...item, action: { ...item.action, completed } } : item) });
+    if (data)
+      setData({
+        ...data,
+        items: data.items.map((item) =>
+          item.action._id === actionId ? { ...item, action: { ...item.action, completed } } : item,
+        ),
+      });
     setBusy(actionId);
     setSaveError('');
     try {

@@ -277,3 +277,63 @@ test('enforces embedded array bounds and detects concurrent edits', async () => 
   two!.title = 'Conflicting update';
   await expect(two!.save()).rejects.toBeInstanceOf(mongoose.Error.VersionError);
 });
+
+test('global action listing paginates, filters, and remains private', async () => {
+  const incident = await create();
+  const actions = Array.from({ length: 21 }, (_, index) => ({
+    _id: new mongoose.Types.ObjectId(),
+    task: 'Follow-up ' + index,
+    owner: 'Engineer',
+    completed: false,
+    createdAt: new Date(),
+  }));
+  await Incident.updateOne({ _id: incident._id }, { $set: { actionItems: actions } });
+  const second = await request(app).get('/api/actions?view=open&page=2').set(auth()).expect(200);
+  expect(second.body.data.items).toHaveLength(1);
+  expect(second.body.data.total).toBe(21);
+  await request(app)
+    .patch('/api/incidents/' + incident._id + '/actions/' + actions[0]._id)
+    .set(auth())
+    .send({ completed: true })
+    .expect(200);
+  const completed = await request(app).get('/api/actions?view=completed').set(auth()).expect(200);
+  expect(completed.body.data.total).toBe(1);
+  expect(completed.body.data.items[0].incidentId).toBe(incident._id);
+  const privateList = await request(app).get('/api/actions?view=all').set(other()).expect(200);
+  expect(privateList.body.data.total).toBe(0);
+  const stats = await request(app).get('/api/dashboard/stats').set(auth()).expect(200);
+  expect(stats.body.data.pendingActions).toBe(20);
+  await request(app).get('/api/actions?view=invalid').set(auth()).expect(422);
+});
+
+test('timeline insertion is chronological and bounded', async () => {
+  const incident = await create();
+  const base = new Date(startedAt).getTime();
+  await request(app)
+    .post('/api/incidents/' + incident._id + '/timeline')
+    .set(auth())
+    .send({ message: 'Later observation', timestamp: new Date(base + 1200000).toISOString() })
+    .expect(201);
+  const result = await request(app)
+    .post('/api/incidents/' + incident._id + '/timeline')
+    .set(auth())
+    .send({ message: 'Earlier observation', timestamp: new Date(base + 600000).toISOString() })
+    .expect(201);
+  expect(result.body.data.timeline.map((entry: { message: string }) => entry.message)).toEqual([
+    'Incident documented',
+    'Earlier observation',
+    'Later observation',
+  ]);
+  const entries = Array.from({ length: 200 }, () => ({
+    _id: new mongoose.Types.ObjectId(),
+    message: 'Observation',
+    timestamp: new Date(startedAt),
+    createdBy: new mongoose.Types.ObjectId(ownerId),
+  }));
+  await Incident.updateOne({ _id: incident._id }, { $set: { timeline: entries } });
+  await request(app)
+    .post('/api/incidents/' + incident._id + '/timeline')
+    .set(auth())
+    .send({ message: 'Overflow', timestamp: new Date().toISOString() })
+    .expect(422);
+});
